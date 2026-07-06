@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/live_status_service.dart';
+import '../services/storage_service.dart';
 import '../services/time_service.dart';
 import '../widgets/info_card.dart';
 import 'timetable_screen.dart';
@@ -15,6 +17,36 @@ class HomeScreen extends StatelessWidget {
     final remaining = TimeService.remainingMinutes();
     final progress = TimeService.progress();
 
+    final liveTitle = LiveStatusService.getTitle();
+    final liveSubtitle = LiveStatusService.getSubtitle();
+
+    String currentSubject = "";
+    String currentRoom = "";
+
+    if (currentPeriod != null) {
+      const weekday = [
+        "",
+        "월요일",
+        "화요일",
+        "수요일",
+        "목요일",
+        "금요일",
+        "",
+      ];
+
+      final day = weekday[now.weekday];
+
+      currentSubject = StorageService.load<String>(
+            "${day}_subject_${currentPeriod.number - 1}",
+          ) ??
+          "";
+
+      currentRoom = StorageService.load<String>(
+            "${day}_room_${currentPeriod.number - 1}",
+          ) ??
+          "";
+    }
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -22,7 +54,6 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               const Text(
                 "UNTILING",
                 style: TextStyle(
@@ -35,7 +66,7 @@ class HomeScreen extends StatelessWidget {
 
               Text(
                 "${now.year}년 ${now.month}월 ${now.day}일",
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 18,
                   color: Colors.grey,
                 ),
@@ -47,11 +78,10 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     Text(
                       currentPeriod == null
-                          ? "현재 수업 없음"
-                          : "${currentPeriod.number}교시 진행 중",
+                          ? liveTitle
+                          : "$liveTitle · ${currentSubject.isEmpty ? "미설정" : currentSubject}",
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -61,11 +91,20 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 10),
 
                     Text(
-                      currentPeriod == null
-                          ? "수업 시간이 아닙니다."
-                          : "종료까지 ${remaining}분",
+                      liveSubtitle,
                       style: const TextStyle(fontSize: 18),
                     ),
+
+                    if (currentPeriod != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          currentRoom.isEmpty
+                              ? "📍 교실 미설정"
+                              : "📍 $currentRoom",
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                      ),
 
                     const SizedBox(height: 20),
 
@@ -88,7 +127,6 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     Text(
                       "오늘 급식",
                       style: TextStyle(
@@ -96,9 +134,7 @@ class HomeScreen extends StatelessWidget {
                         fontSize: 20,
                       ),
                     ),
-
                     SizedBox(height: 10),
-
                     Text("급식 API 연동 예정"),
                   ],
                 ),

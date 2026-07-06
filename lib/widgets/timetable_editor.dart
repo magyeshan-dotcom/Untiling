@@ -1,5 +1,5 @@
-import '../services/storage_service.dart';
 import 'package:flutter/material.dart';
+import '../services/storage_service.dart';
 
 class TimetableEditor extends StatefulWidget {
   final String day;
@@ -26,8 +26,40 @@ class _TimetableEditorState extends State<TimetableEditor> {
 
     roomControllers =
         List.generate(7, (_) => TextEditingController());
-    
+
     loadTimetable();
+  }
+
+  void loadTimetable() {
+    for (int i = 0; i < 7; i++) {
+      subjectControllers[i].text =
+          StorageService.load<String>("${widget.day}_subject_$i") ?? "";
+
+      roomControllers[i].text =
+          StorageService.load<String>("${widget.day}_room_$i") ?? "";
+    }
+  }
+
+  Future<void> saveTimetable() async {
+    for (int i = 0; i < 7; i++) {
+      await StorageService.save(
+        "${widget.day}_subject_$i",
+        subjectControllers[i].text,
+      );
+
+      await StorageService.save(
+        "${widget.day}_room_$i",
+        roomControllers[i].text,
+      );
+    }
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("저장되었습니다."),
+      ),
+    );
   }
 
   @override
@@ -43,27 +75,6 @@ class _TimetableEditorState extends State<TimetableEditor> {
     super.dispose();
   }
 
- Future<void> saveTimetable() async {
-  for (int i = 0; i < 7; i++) {
-    await StorageService.save(
-      "${widget.day}_subject_$i",
-      subjectControllers[i].text,
-    );
-
-    await StorageService.save(
-      "${widget.day}_room_$i",
-      roomControllers[i].text,
-    );
-  }
-
-  if (!mounted) return;
-
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text("저장되었습니다."),
-    ),
-  );
-}
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -76,7 +87,6 @@ class _TimetableEditorState extends State<TimetableEditor> {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 20),
 
         for (int i = 0; i < 7; i++)
@@ -88,7 +98,6 @@ class _TimetableEditorState extends State<TimetableEditor> {
                   width: 60,
                   child: Text("${i + 1}교시"),
                 ),
-
                 const SizedBox(width: 10),
 
                 Expanded(
@@ -125,9 +134,7 @@ class _TimetableEditorState extends State<TimetableEditor> {
         SizedBox(
           height: 50,
           child: ElevatedButton(
-            onPressed: () {
-              // 다음 단계에서 저장
-            },
+            onPressed: saveTimetable,
             child: const Text("저장"),
           ),
         ),

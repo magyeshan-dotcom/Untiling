@@ -1,81 +1,36 @@
 import 'package:flutter/material.dart';
 
-class TimetableScreen extends StatefulWidget {
+import '../widgets/timetable_editor.dart';
+
+class TimetableScreen extends StatelessWidget {
   const TimetableScreen({super.key});
 
   @override
-  State<TimetableScreen> createState() => _TimetableScreenState();
-}
-
-class _TimetableScreenState extends State<TimetableScreen> {
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("시간표 설정"),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Text(
-            "월요일",
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+    return DefaultTabController(
+      length: 5,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("시간표 설정"),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: "월"),
+              Tab(text: "화"),
+              Tab(text: "수"),
+              Tab(text: "목"),
+              Tab(text: "금"),
+            ],
           ),
-
-          const SizedBox(height: 20),
-
-          for (int i = 1; i <= 7; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 15),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 60,
-                    child: Text("${i}교시"),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: "과목",
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: "교실",
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-          const SizedBox(height: 20),
-
-          SizedBox(
-            height: 50,
-            child: ElevatedButton(
-              onPressed: () {},
-              child: const Text("저장"),
-            ),
-          ),
-        ],
+        ),
+        body: const TabBarView(
+          children: [
+            TimetableEditor(day: "월요일"),
+            TimetableEditor(day: "화요일"),
+            TimetableEditor(day: "수요일"),
+            TimetableEditor(day: "목요일"),
+            TimetableEditor(day: "금요일"),
+          ],
+        ),
       ),
     );
   }

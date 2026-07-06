@@ -5,6 +5,7 @@ import '../widgets/live_status_card.dart';
 import '../widgets/meal_card.dart';
 import '../widgets/next_class_card.dart';
 import '../widgets/today_timetable_card.dart';
+import 'settings_screen.dart';
 import 'timetable_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -15,22 +16,28 @@ class HomeScreen extends StatelessWidget {
     final now = DateTime.now();
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text("UNTILING"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SettingsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "UNTILING",
-                style: TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 6),
-
               Text(
                 "${now.year}년 ${now.month}월 ${now.day}일",
                 style: const TextStyle(
